@@ -23,12 +23,11 @@
  */
 package com.sonyericsson.jenkins.plugins.bfa.sod;
 
-import org.htmlunit.ElementNotFoundException;
-import org.htmlunit.html.HtmlAnchor;
 import org.htmlunit.html.HtmlPage;
 import com.sonyericsson.jenkins.plugins.bfa.PluginImpl;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseBuildAction;
 import com.sonyericsson.jenkins.plugins.bfa.model.ScannerJobProperty;
+import com.sonyericsson.jenkins.plugins.bfa.test.utils.ActionLinks;
 import com.sonyericsson.jenkins.plugins.bfa.test.utils.PrintToLogBuilder;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
@@ -49,8 +48,7 @@ import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 //CS IGNORE MagicNumber FOR NEXT 100 LINES. REASON: TestData.
 
@@ -139,19 +137,13 @@ class ScanOnDemandBaseActionTest {
         JenkinsRule.WebClient client = j.createWebClient();
 
         HtmlPage page = client.login("alice").getPage(project);
-        try {
-            HtmlAnchor anchor = page.getAnchorByHref(expectedHref);
-            fail("Alice can see the link!");
-        } catch (ElementNotFoundException e) {
-            System.out.println("Didn't find the link == good!");
-        }
+        assertFalse(ActionLinks.getActionHrefs(page).contains(expectedHref), "Alice can see the link!");
 
         //then test the opposite
 
         client = client.login("bobby");
         page = client.getPage(project);
-        HtmlAnchor anchor = page.getAnchorByHref(expectedHref);
-        assertNotNull(anchor);
+        assertTrue(ActionLinks.getActionHrefs(page).contains(expectedHref), "Bobby cannot see the link!");
     }
 
     /**
@@ -171,8 +163,7 @@ class ScanOnDemandBaseActionTest {
 
         //Assert visible
         HtmlPage page = client.getPage(project);
-        HtmlAnchor anchor = page.getAnchorByHref(expectedHref);
-        assertNotNull(anchor);
+        assertTrue(ActionLinks.getActionHrefs(page).contains(expectedHref), "We cannot see the link!");
 
         //Assert gone when disabled
         project.removeProperty(ScannerJobProperty.class);
@@ -181,7 +172,6 @@ class ScanOnDemandBaseActionTest {
         assertFalse(PluginImpl.shouldScan(project));
 
         HtmlPage finalPage = client.getPage(project);
-        assertThrows(ElementNotFoundException.class,
-                () -> finalPage.getAnchorByHref(expectedHref), "We can see the link!");
+        assertFalse(ActionLinks.getActionHrefs(finalPage).contains(expectedHref), "We can see the link!");
     }
  }

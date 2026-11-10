@@ -31,6 +31,7 @@ import org.htmlunit.html.DomNodeList;
 import org.htmlunit.html.HtmlAnchor;
 import org.htmlunit.html.HtmlPage;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseBuildAction;
+import com.sonyericsson.jenkins.plugins.bfa.test.utils.ActionLinks;
 import hudson.model.Cause;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
@@ -76,8 +77,9 @@ class TransientCauseManagementHudsonTest {
         JenkinsRule.WebClient web = jenkins.createWebClient();
         HtmlPage page = web.goTo(project.getUrl());
 
-        HtmlAnchor anchor = getAnchorBySuffix(page, CauseManagement.URL_NAME);
-        HtmlPage configPage = anchor.click();
+        assertTrue(ActionLinks.hasActionLinkEndingWith(page, CauseManagement.URL_NAME),
+                "The link should be there!");
+        HtmlPage configPage = web.goTo(project.getUrl() + CauseManagement.URL_NAME);
         assertDoesNotThrow(() -> verifyIsConfigurationPage(configPage), "The link should be there!");
     }
 
