@@ -23,13 +23,11 @@
  */
 package com.sonyericsson.jenkins.plugins.bfa.sod;
 
-import org.htmlunit.ElementNotFoundException;
-import org.htmlunit.html.HtmlAnchor;
 import org.htmlunit.html.HtmlPage;
 import com.sonyericsson.jenkins.plugins.bfa.PluginImpl;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseBuildAction;
 import com.sonyericsson.jenkins.plugins.bfa.model.ScannerJobProperty;
-import com.sonyericsson.jenkins.plugins.bfa.test.utils.AppBar;
+import com.sonyericsson.jenkins.plugins.bfa.Messages;
 import com.sonyericsson.jenkins.plugins.bfa.test.utils.PrintToLogBuilder;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
@@ -43,15 +41,15 @@ import java.util.concurrent.TimeUnit;
 
 import jenkins.model.Jenkins;
 import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.Actions;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.MockBuilder;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
 
 //CS IGNORE MagicNumber FOR NEXT 100 LINES. REASON: TestData.
 
@@ -123,7 +121,6 @@ class ScanOnDemandBaseActionTest {
     @Test
     void testShouldOnlyShowWhenHasPermission(JenkinsRule j) throws Exception {
         FreeStyleProject project = j.createFreeStyleProject();
-        String expectedHref = "/jenkins/" + project.getUrl() + "scan-on-demand";
 
         SecurityRealm securityRealm = j.createDummySecurityRealm();
         Jenkins.get().setSecurityRealm(securityRealm);
@@ -140,21 +137,13 @@ class ScanOnDemandBaseActionTest {
         JenkinsRule.WebClient client = j.createWebClient();
 
         HtmlPage page = client.login("alice").getPage(project);
-        AppBar.openOverflowMenu(page);
-        try {
-            HtmlAnchor anchor = page.getAnchorByHref(expectedHref);
-            fail("Alice can see the link!");
-        } catch (ElementNotFoundException e) {
-            System.out.println("Didn't find the link == good!");
-        }
+        assertFalse(Actions.hasAction(page, Messages.FailureScan_DisplayName()), "Alice can see the link!");
 
         //then test the opposite
 
         client = client.login("bobby");
         page = client.getPage(project);
-        AppBar.openOverflowMenu(page);
-        HtmlAnchor anchor = page.getAnchorByHref(expectedHref);
-        assertNotNull(anchor);
+        assertTrue(Actions.hasAction(page, Messages.FailureScan_DisplayName()));
     }
 
     /**
@@ -168,15 +157,12 @@ class ScanOnDemandBaseActionTest {
     void testShouldOnlyShowWhenScanningIsEnabled(JenkinsRule j) throws Exception {
         FreeStyleProject project = j.createFreeStyleProject();
         project = (FreeStyleProject)j.configRoundtrip((Item)project);
-        String expectedHref = "/jenkins/" + project.getUrl() + "scan-on-demand";
 
         JenkinsRule.WebClient client = j.createWebClient();
 
         //Assert visible
         HtmlPage page = client.getPage(project);
-        AppBar.openOverflowMenu(page);
-        HtmlAnchor anchor = page.getAnchorByHref(expectedHref);
-        assertNotNull(anchor);
+        assertTrue(Actions.hasAction(page, Messages.FailureScan_DisplayName()));
 
         //Assert gone when disabled
         project.removeProperty(ScannerJobProperty.class);
@@ -185,8 +171,6 @@ class ScanOnDemandBaseActionTest {
         assertFalse(PluginImpl.shouldScan(project));
 
         HtmlPage finalPage = client.getPage(project);
-        AppBar.openOverflowMenu(finalPage);
-        assertThrows(ElementNotFoundException.class,
-                () -> finalPage.getAnchorByHref(expectedHref), "We can see the link!");
+        assertFalse(Actions.hasAction(finalPage, Messages.FailureScan_DisplayName()), "We can see the link!");
     }
  }

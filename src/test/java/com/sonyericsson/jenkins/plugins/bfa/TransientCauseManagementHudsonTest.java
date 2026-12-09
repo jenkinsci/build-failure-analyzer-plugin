@@ -31,7 +31,6 @@ import org.htmlunit.html.DomNodeList;
 import org.htmlunit.html.HtmlAnchor;
 import org.htmlunit.html.HtmlPage;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseBuildAction;
-import com.sonyericsson.jenkins.plugins.bfa.test.utils.AppBar;
 import hudson.model.Cause;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
@@ -39,6 +38,7 @@ import hudson.model.Item;
 import hudson.model.Result;
 import hudson.tasks.Shell;
 import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.Actions;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.MockBuilder;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
@@ -76,10 +76,8 @@ class TransientCauseManagementHudsonTest {
         project = (FreeStyleProject)jenkins.configRoundtrip((Item)project);
         JenkinsRule.WebClient web = jenkins.createWebClient();
         HtmlPage page = web.goTo(project.getUrl());
-        AppBar.openOverflowMenu(page);
 
-        HtmlAnchor anchor = getAnchorBySuffix(page, CauseManagement.URL_NAME);
-        HtmlPage configPage = anchor.click();
+        HtmlPage configPage = Actions.clickAction(page, Messages.CauseManagement_DisplayName());
         assertDoesNotThrow(() -> verifyIsConfigurationPage(configPage), "The link should be there!");
     }
 
