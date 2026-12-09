@@ -1,7 +1,7 @@
 /*
  * The MIT License
  *
- * Copyright 2026 Jenkins project contributors.
+ * Copyright 2026 Jan Faracik
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
