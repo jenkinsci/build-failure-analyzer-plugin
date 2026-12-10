@@ -20,6 +20,8 @@
         <!-- https://www.jenkins.io/doc/developer/plugin-development/choosing-jenkins-baseline/ -->
         <jenkins.baseline>2.479</jenkins.baseline>
         <jenkins.version>${jenkins.baseline}.3</jenkins.version>
+        <!-- TODO can be removed when the plugin parent POM ships jenkins-test-harness 2594.v0eb_b_94e4c85d or newer -->
+        <jenkins-test-harness.version>2594.v0eb_b_94e4c85d</jenkins-test-harness.version>
         <gitHubRepo>jenkinsci/${project.artifactId}-plugin</gitHubRepo>
         <checkstyle.version>3.6.0</checkstyle.version>
         <no-test-jar>false</no-test-jar>
