@@ -29,6 +29,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 
 import com.sonyericsson.jenkins.plugins.bfa.BuildFailureScannerHudsonTest;
 import com.sonyericsson.jenkins.plugins.bfa.model.indication.BuildLogIndication;
@@ -114,18 +115,15 @@ class FailureCauseAnnotationTest {
     }
 
     @Test
-    void newJobPageShowsCausesOfLastCompletedBuild() throws Exception {
+    void newJobPageLeavesIdentifiedProblemsToTheBuild() throws Exception {
         FreeStyleBuild build = failingBuild("Disk full", "The agent ran out of disk space");
         System.setProperty(NEW_JOB_PAGE_DEFAULT, "true");
 
         HtmlPage page = page(build.getParent().getUrl());
 
-        DomNode annotations = page.querySelector(".app-annotations");
-        assertThat(annotations, notNullValue());
-        assertThat(annotations.getTextContent(), containsString("Disk full"));
-        assertThat(annotations.querySelector("a[href$='/" + build.getUrl() + "']"), notNullValue());
+        assertThat(page.querySelector(".app-annotations"), nullValue());
         assertThat(legacyCards(page), empty());
-        assertThat(page.getWebResponse().getContentAsString(), not(containsString(CLASSIC_HEADING)));
+        assertThat(page.getWebResponse().getContentAsString(), not(containsString("Disk full")));
     }
 
     @Test

@@ -45,7 +45,7 @@ public class NoFailureCauseAnnotation extends Annotation {
     /**
      * Constructor.
      *
-     * @param object the job or build the annotation is shown on.
+     * @param object the build the annotation is shown on.
      */
     NoFailureCauseAnnotation(@NonNull Actionable object) {
         super(object);

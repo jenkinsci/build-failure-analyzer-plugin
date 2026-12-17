@@ -32,7 +32,6 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
 import hudson.matrix.MatrixRun;
 import hudson.model.Actionable;
-import hudson.model.Job;
 import hudson.model.Run;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -47,7 +46,7 @@ import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
 
 /**
- * An identified problem of a build, shown in the annotations card of the new job and build pages.
+ * An identified problem of a build, shown in the annotations card of the new build page.
  */
 @Restricted(NoExternalUse.class)
 public class FailureCauseAnnotation extends Annotation {
@@ -61,7 +60,7 @@ public class FailureCauseAnnotation extends Annotation {
     /**
      * Constructor.
      *
-     * @param object the job or build the annotation is shown on.
+     * @param object the build the annotation is shown on.
      * @param cause the identified cause.
      * @param links the build the cause was found in.
      * @param foundElsewhere whether that build is not the one the annotation is shown on.
@@ -166,14 +165,13 @@ public class FailureCauseAnnotation extends Annotation {
     }
 
     /**
-     * The identified problems of a build, or of the last completed build of a job.
+     * The identified problems of a build.
      *
-     * @param object the job or build to show the annotations on.
      * @param run the build to find the problems of.
      * @return the annotations, empty when the build was not scanned.
      */
     @NonNull
-    static List<Annotation> identifiedProblems(@NonNull Actionable object, @NonNull Run<?, ?> run) {
+    static List<Annotation> identifiedProblems(@NonNull Run<?, ?> run) {
         List<FailureCauseDisplayData> roots = new ArrayList<>();
         FailureCauseBuildAction action = run.getAction(FailureCauseBuildAction.class);
         if (action != null) {
@@ -190,10 +188,10 @@ public class FailureCauseAnnotation extends Annotation {
         }
         List<Annotation> annotations = new ArrayList<>();
         for (FailureCauseDisplayData root : roots) {
-            collect(object, run, root, annotations, 0);
+            collect(run, root, annotations, 0);
         }
         if (annotations.isEmpty() && PluginImpl.getInstance().isNoCausesEnabled()) {
-            annotations.add(new NoFailureCauseAnnotation(object));
+            annotations.add(new NoFailureCauseAnnotation(run));
         }
         return annotations;
     }
@@ -201,24 +199,23 @@ public class FailureCauseAnnotation extends Annotation {
     /**
      * Adds the causes of a build and its downstream builds.
      *
-     * @param object the job or build to show the annotations on.
      * @param run the build the annotations are about.
      * @param data the causes of a build and its downstream builds.
      * @param annotations where to add the annotations.
      * @param depth how deep in the downstream builds data is.
      */
-    private static void collect(Actionable object, Run<?, ?> run, FailureCauseDisplayData data,
+    private static void collect(Run<?, ?> run, FailureCauseDisplayData data,
                                 List<Annotation> annotations, int depth) {
         FailureCauseDisplayData.Links links = data.getLinks();
-        boolean elsewhere = object != run || depth > 0
+        boolean elsewhere = depth > 0
                 || links != null && links.getBuildUrl() != null && !links.getBuildUrl().equals(run.getUrl());
         if (data.getFoundFailureCauses() != null) {
             for (FoundFailureCause cause : data.getFoundFailureCauses()) {
-                annotations.add(new FailureCauseAnnotation(object, cause, links, elsewhere));
+                annotations.add(new FailureCauseAnnotation(run, cause, links, elsewhere));
             }
         }
         for (FailureCauseDisplayData downstream : data.getDownstreamFailureCauses()) {
-            collect(object, run, downstream, annotations, depth + 1);
+            collect(run, downstream, annotations, depth + 1);
         }
     }
 
@@ -272,28 +269,7 @@ public class FailureCauseAnnotation extends Annotation {
         @NonNull
         @Override
         public List<? extends Annotation> createFor(@NonNull Run target) {
-            return identifiedProblems(target, target);
-        }
-    }
-
-    /**
-     * Shows the identified problems of the last completed build of a job on the new job page.
-     */
-    @Extension
-    public static final class JobFactory extends AnnotationFactory<Job> {
-        @Override
-        public Class<Job> type() {
-            return Job.class;
-        }
-
-        @NonNull
-        @Override
-        public List<? extends Annotation> createFor(@NonNull Job target) {
-            Run<?, ?> build = target.getLastCompletedBuild();
-            if (build == null) {
-                return List.of();
-            }
-            return identifiedProblems(target, build);
+            return identifiedProblems(target);
         }
     }
 }
