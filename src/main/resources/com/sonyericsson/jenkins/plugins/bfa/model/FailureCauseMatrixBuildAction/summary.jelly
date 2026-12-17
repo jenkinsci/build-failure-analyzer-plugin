@@ -1,0 +1,8 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:st="jelly:stapler">
+  <l:userExperimentalFlag var="newBuildPage" flagClassName="jenkins.model.experimentalflags.NewBuildPageUserExperimentalFlag"/>
+  <!-- the new build page shows the identified problems in its annotations card, see FailureCauseAnnotation -->
+  <j:if test="${!newBuildPage}">
+    <st:include page="identifiedProblems"/>
+  </j:if>
+</j:jelly>

@@ -1,0 +1,23 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler">
+  <j:if test="${it.descriptionHtml != null}">
+    <p><j:out value="${it.descriptionHtml}"/></p>
+  </j:if>
+  <j:set var="foundIn" value="${it.foundIn}"/>
+  <j:if test="${foundIn != null}">
+    <p>
+      ${%Found in}
+      <a href="${rootURL}/${foundIn.projectUrl}">${foundIn.projectDisplayName}</a>
+      <st:nbsp/>
+      <a href="${rootURL}/${foundIn.buildUrl}">${foundIn.buildDisplayName}</a>
+    </p>
+  </j:if>
+  <j:set var="indications" value="${it.indicationLinks}"/>
+  <j:if test="${!empty(indications)}">
+    <ul>
+      <j:forEach var="indication" items="${indications}">
+        <li><a href="${rootURL}/${indication.url}"><code>${indication.text}</code></a></li>
+      </j:forEach>
+    </ul>
+  </j:if>
+</j:jelly>
