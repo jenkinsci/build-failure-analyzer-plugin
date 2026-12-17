@@ -24,11 +24,16 @@
 
 package com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseProjectAction;
 
+import jenkins.model.experimentalflags.UserExperimentalFlag
+
 st = namespace("jelly:stapler");
 
+// the new job page shows the identified problems in its annotations card, see FailureCauseAnnotation
+def newJobPage = UserExperimentalFlag.getFlagValueForCurrentUser(
+        "jenkins.model.experimentalflags.NewJobPageUserExperimentalFlag")
 action = it.action;
-if (action != null) {
+if (action != null && newJobPage != true) {
   table(style: "margin-left: 1em;") {
-    st.include(it: action, page: "summary")
+    st.include(it: action, page: "identifiedProblems")
   }
 }

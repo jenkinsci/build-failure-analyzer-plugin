@@ -1,0 +1,7 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core">
+  <j:set var="message" value="${it.messageHtml}"/>
+  <j:if test="${message != null}">
+    <p><j:out value="${message}"/></p>
+  </j:if>
+</j:jelly>
