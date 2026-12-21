@@ -102,7 +102,7 @@ public class FoundIndication {
         this.pattern = originalPattern;
         this.matchingFile = matchingFile;
         this.build = build;
-        this.matchingString = matchingString;
+        this.matchingString = stripInvalidXmlChars(matchingString);
         this.matchingLine = matchingLine;
     }
 
@@ -121,7 +121,7 @@ public class FoundIndication {
             @JsonProperty("matchingLine") Integer matchingLine) {
         this.pattern = pattern;
         this.matchingFile = matchingFile;
-        this.matchingString = matchingString;
+        this.matchingString = stripInvalidXmlChars(matchingString);
         this.matchingLine = matchingLine;
     }
 
@@ -187,7 +187,7 @@ public class FoundIndication {
      */
     public void convertFromLineNumber(List<String> log) {
         if (matchingLine != null && log.size() >= matchingLine) {
-            matchingString = log.get(max(0, matchingLine - 1)); //Log line numbering starts on 1
+            matchingString = stripInvalidXmlChars(log.get(max(0, matchingLine - 1))); //Log line numbering starts on 1
         }
     }
 
@@ -233,5 +233,18 @@ public class FoundIndication {
         } else {
             return 0;
         }
+    }
+    /**
+     * Removes characters that are not allowed in XML 1.0.
+     *
+     * @param s the string to clean.
+     * @return the string without invalid XML characters, or null if input is null.
+     */
+    public static String stripInvalidXmlChars(String s) {
+        if (s == null) {
+            return null;
+        }
+        return s.replaceAll(
+                "[^\\u0009\\u000A\\u000D\\u0020-\\uD7FF\\uE000-\\uFFFD\\x{10000}-\\x{10FFFF}]", "");
     }
 }
