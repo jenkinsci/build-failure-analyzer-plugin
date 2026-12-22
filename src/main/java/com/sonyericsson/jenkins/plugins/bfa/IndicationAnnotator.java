@@ -77,7 +77,8 @@ public class IndicationAnnotator extends ConsoleAnnotator<Object> {
 
     @Override
     public ConsoleAnnotator annotate(Object context, MarkupText text) {
-        AnnotationHelper match = helperMap.get(text.getText().replace("\n", "").replace("\r", ""));
+        String line = FoundIndication.stripInvalidXmlChars(text.getText().replace("\n", "").replace("\r", ""));
+        AnnotationHelper match = helperMap.get(line);
         if (match != null) {
             text.wrapBy(match.getBefore(), match.getAfter());
         }

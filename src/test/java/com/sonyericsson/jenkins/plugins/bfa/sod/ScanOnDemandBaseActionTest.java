@@ -24,10 +24,10 @@
 package com.sonyericsson.jenkins.plugins.bfa.sod;
 
 import org.htmlunit.html.HtmlPage;
-import com.sonyericsson.jenkins.plugins.bfa.Messages;
 import com.sonyericsson.jenkins.plugins.bfa.PluginImpl;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseBuildAction;
 import com.sonyericsson.jenkins.plugins.bfa.model.ScannerJobProperty;
+import com.sonyericsson.jenkins.plugins.bfa.Messages;
 import com.sonyericsson.jenkins.plugins.bfa.test.utils.PrintToLogBuilder;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
@@ -47,9 +47,9 @@ import org.jvnet.hudson.test.MockBuilder;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 //CS IGNORE MagicNumber FOR NEXT 100 LINES. REASON: TestData.
 
@@ -121,7 +121,6 @@ class ScanOnDemandBaseActionTest {
     @Test
     void testShouldOnlyShowWhenHasPermission(JenkinsRule j) throws Exception {
         FreeStyleProject project = j.createFreeStyleProject();
-        String label = Messages.FailureScan_DisplayName();
 
         SecurityRealm securityRealm = j.createDummySecurityRealm();
         Jenkins.get().setSecurityRealm(securityRealm);
@@ -138,13 +137,13 @@ class ScanOnDemandBaseActionTest {
         JenkinsRule.WebClient client = j.createWebClient();
 
         HtmlPage page = client.login("alice").getPage(project);
-        assertFalse(Actions.hasAction(page, label), "Alice can see the action!");
+        assertFalse(Actions.hasAction(page, Messages.FailureScan_DisplayName()), "Alice can see the link!");
 
         //then test the opposite
 
         client = client.login("bobby");
         page = client.getPage(project);
-        assertTrue(Actions.hasAction(page, label), "Bobby cannot see the action!");
+        assertTrue(Actions.hasAction(page, Messages.FailureScan_DisplayName()));
     }
 
     /**
@@ -158,13 +157,12 @@ class ScanOnDemandBaseActionTest {
     void testShouldOnlyShowWhenScanningIsEnabled(JenkinsRule j) throws Exception {
         FreeStyleProject project = j.createFreeStyleProject();
         project = (FreeStyleProject)j.configRoundtrip((Item)project);
-        String label = Messages.FailureScan_DisplayName();
 
         JenkinsRule.WebClient client = j.createWebClient();
 
         //Assert visible
         HtmlPage page = client.getPage(project);
-        assertTrue(Actions.hasAction(page, label), "We cannot see the action!");
+        assertTrue(Actions.hasAction(page, Messages.FailureScan_DisplayName()));
 
         //Assert gone when disabled
         project.removeProperty(ScannerJobProperty.class);
@@ -173,6 +171,6 @@ class ScanOnDemandBaseActionTest {
         assertFalse(PluginImpl.shouldScan(project));
 
         HtmlPage finalPage = client.getPage(project);
-        assertFalse(Actions.hasAction(finalPage, label), "We can see the action!");
+        assertFalse(Actions.hasAction(finalPage, Messages.FailureScan_DisplayName()), "We can see the link!");
     }
  }

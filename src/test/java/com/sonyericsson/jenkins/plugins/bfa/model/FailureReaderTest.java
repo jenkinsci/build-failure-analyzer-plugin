@@ -62,6 +62,8 @@ import static org.mockito.Mockito.mock;
  */
 class FailureReaderTest {
 
+    private final Run run = mock(Run.class);
+
     /**
      * Simple FailureReader used in the tests.
      */
@@ -96,8 +98,6 @@ class FailureReaderTest {
     private FoundIndication scan(BuildLogIndication indication,
                                  BufferedReader reader,
                                  String currentFile) throws IOException {
-        Run run = mock(Run.class);
-
         List<FailureCause> causes = new ArrayList<>();
         FailureCause cause = new FailureCause("test", "description");
         cause.addIndication(indication);
