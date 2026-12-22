@@ -37,7 +37,10 @@ import com.sonyericsson.jenkins.plugins.bfa.test.utils.PrintToLogBuilder;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
 import hudson.model.Result;
+import hudson.model.User;
 import java.util.List;
+import java.util.Map;
+import jenkins.model.experimentalflags.UserExperimentalFlagsProperty;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlPage;
 import org.junit.jupiter.api.AfterEach;
@@ -54,8 +57,8 @@ import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 class FailureCauseAnnotationTest {
 
     private static final String NEW_BUILD_PAGE_DEFAULT = "new-build-page.flag.defaultValue";
-    private static final String NEW_JOB_PAGE_DEFAULT = "new-job-page.flag.defaultValue";
     private static final String CLASSIC_HEADING = "Identified problems";
+    private static final String CLASSIC_USER = "classic";
 
     private JenkinsRule j;
 
@@ -67,7 +70,6 @@ class FailureCauseAnnotationTest {
     @AfterEach
     void tearDown() {
         System.clearProperty(NEW_BUILD_PAGE_DEFAULT);
-        System.clearProperty(NEW_JOB_PAGE_DEFAULT);
     }
 
     @Test
@@ -117,7 +119,6 @@ class FailureCauseAnnotationTest {
     @Test
     void newJobPageLeavesIdentifiedProblemsToTheBuild() throws Exception {
         FreeStyleBuild build = failingBuild("Disk full", "The agent ran out of disk space");
-        System.setProperty(NEW_JOB_PAGE_DEFAULT, "true");
 
         HtmlPage page = page(build.getParent().getUrl());
 
@@ -130,7 +131,15 @@ class FailureCauseAnnotationTest {
     void classicJobPageShowsIdentifiedProblems() throws Exception {
         FreeStyleBuild build = failingBuild("Disk full", "The agent ran out of disk space");
 
-        String page = page(build.getParent().getUrl()).getWebResponse().getContentAsString();
+        j.jenkins.setSecurityRealm(j.createDummySecurityRealm());
+        User.getById(CLASSIC_USER, true)
+                .addProperty(new UserExperimentalFlagsProperty(Map.of("new-job-page.flag", "false")));
+
+        String page;
+        try (JenkinsRule.WebClient wc =
+                j.createWebClient().withJavaScriptEnabled(false).login(CLASSIC_USER)) {
+            page = wc.goTo(build.getParent().getUrl()).getWebResponse().getContentAsString();
+        }
 
         assertThat(page, containsString(CLASSIC_HEADING));
         assertThat(page, containsString("Disk full"));
@@ -144,7 +153,6 @@ class FailureCauseAnnotationTest {
         FreeStyleProject project = j.createFreeStyleProject();
         FreeStyleBuild build = j.buildAndAssertSuccess(project);
         System.setProperty(NEW_BUILD_PAGE_DEFAULT, "true");
-        System.setProperty(NEW_JOB_PAGE_DEFAULT, "true");
 
         assertThat(page(build.getUrl()).querySelector(".app-annotations"), org.hamcrest.Matchers.nullValue());
         assertThat(page(project.getUrl()).querySelector(".app-annotations"), org.hamcrest.Matchers.nullValue());

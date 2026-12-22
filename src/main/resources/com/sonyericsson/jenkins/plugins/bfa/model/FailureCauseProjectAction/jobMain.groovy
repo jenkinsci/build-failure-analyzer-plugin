@@ -29,10 +29,11 @@ import jenkins.model.experimentalflags.UserExperimentalFlag
 st = namespace("jelly:stapler");
 
 // the new job page leaves the identified problems to the build page
-def newJobPage = UserExperimentalFlag.getFlagValueForCurrentUser(
+// the flag is null if core does not have it
+boolean newJobPage = Boolean.TRUE == UserExperimentalFlag.getFlagValueForCurrentUser(
         "jenkins.model.experimentalflags.NewJobPageUserExperimentalFlag")
 action = it.action;
-if (action != null && newJobPage != true) {
+if (action != null && !newJobPage) {
   table(style: "margin-left: 1em;") {
     st.include(it: action, page: "identifiedProblems")
   }
