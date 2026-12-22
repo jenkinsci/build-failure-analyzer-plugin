@@ -28,7 +28,7 @@ import jenkins.model.experimentalflags.UserExperimentalFlag
 
 st = namespace("jelly:stapler");
 
-// the new job page leaves the identified problems to the build page, which shows them in its annotations card
+// the new job page leaves the identified problems to the build page
 def newJobPage = UserExperimentalFlag.getFlagValueForCurrentUser(
         "jenkins.model.experimentalflags.NewJobPageUserExperimentalFlag")
 action = it.action;

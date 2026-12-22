@@ -17,8 +17,7 @@
     <properties>
         <revision>3</revision>
         <changelist>999999-SNAPSHOT</changelist>
-        <!-- TODO the incremental build of the core annotations card, then the weekly or LTS that ships it -->
-        <jenkins.version>2.596-SNAPSHOT</jenkins.version>
+        <jenkins.version>2.596</jenkins.version>
         <gitHubRepo>jenkinsci/${project.artifactId}-plugin</gitHubRepo>
         <checkstyle.version>3.6.0</checkstyle.version>
         <no-test-jar>false</no-test-jar>
