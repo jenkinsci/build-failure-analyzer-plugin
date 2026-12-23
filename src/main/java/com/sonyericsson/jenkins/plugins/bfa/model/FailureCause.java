@@ -41,6 +41,7 @@ import hudson.model.Descriptor;
 import hudson.model.Failure;
 import hudson.model.Hudson;
 import hudson.model.Job;
+import hudson.model.Run;
 import hudson.model.User;
 import hudson.util.FormValidation;
 import jenkins.model.Jenkins;
@@ -639,9 +640,13 @@ public class FailureCause implements Serializable, Action, Describable<FailureCa
             StaplerRequest2 staplerRequest = Stapler.getCurrentRequest2();
             if (staplerRequest != null) {
                 Job project = staplerRequest.findAncestorObject(Job.class);
-                if (project != null && project.getLastFailedBuild() != null) {
+                Run lastFailedBuild = null;
+                if (project != null) {
+                    lastFailedBuild = project.getLastFailedBuild();
+                }
+                if (lastFailedBuild != null) {
                     staplerRequest.getSession(true).setAttribute(LAST_FAILED_BUILD_URL_SESSION_ATTRIBUTE_NAME,
-                            Hudson.getInstance().getRootUrl() + project.getLastFailedBuild().getUrl());
+                            Hudson.getInstance().getRootUrl() + lastFailedBuild.getUrl());
                 } else {
                     staplerRequest.getSession(true).setAttribute(LAST_FAILED_BUILD_URL_SESSION_ATTRIBUTE_NAME, "");
                 }
