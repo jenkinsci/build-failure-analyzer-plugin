@@ -33,9 +33,8 @@ import com.sonyericsson.jenkins.plugins.bfa.Messages;
 import com.sonyericsson.jenkins.plugins.bfa.PluginImpl;
 import com.sonyericsson.jenkins.plugins.bfa.model.BuildLogFailureReader;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureReader;
+import com.sonyericsson.jenkins.plugins.bfa.utils.MatrixProjectHelper;
 import hudson.Extension;
-import hudson.matrix.MatrixConfiguration;
-import hudson.matrix.MatrixProject;
 import hudson.model.Hudson;
 import hudson.model.Item;
 import hudson.model.ItemGroup;
@@ -308,15 +307,13 @@ public class BuildLogIndication extends Indication {
                         build = getBuildById(project, urlParts[3]);
                     } else {
                         final Item itemFromPart1 = getItemInstance.getItem(urlParts[1]);
-                        if (itemFromPart1 instanceof MatrixProject
+                        if (MatrixProjectHelper.isMatrixProject(itemFromPart1)
                                 && isValidBuildId(urlParts[3])) {
-                            MatrixProject project = (MatrixProject)itemFromPart1;
-                            MatrixConfiguration configuration = project.getItem(urlParts[2]);
+                            Job configuration = MatrixProjectHelper.getConfiguration(itemFromPart1, urlParts[2]);
                             build = getBuildById(configuration, urlParts[3]);
-                        } else if (itemFromPart1 instanceof MatrixProject
+                        } else if (MatrixProjectHelper.isMatrixProject(itemFromPart1)
                                 && isValidBuildId(urlParts[2])) {
-                            MatrixProject matrixProject = (MatrixProject)itemFromPart1;
-                            MatrixConfiguration configuration = matrixProject.getItem(urlParts[3]);
+                            Job configuration = MatrixProjectHelper.getConfiguration(itemFromPart1, urlParts[3]);
                             build = getBuildById(configuration, urlParts[2]);
                         }
                     }

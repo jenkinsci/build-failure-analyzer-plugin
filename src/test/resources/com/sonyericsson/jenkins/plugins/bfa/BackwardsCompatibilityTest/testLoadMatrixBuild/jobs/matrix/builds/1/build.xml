@@ -1,0 +1,40 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<matrix-build plugin="matrix-project@954.v656d2cf610c4">
+  <actions>
+    <jenkins.metrics.impl.TimeInQueueAction plugin="metrics@4.2.37-494.v06f9a_939d33a_">
+      <queuingDurationMillis>24</queuingDurationMillis>
+      <blockedDurationMillis>0</blockedDurationMillis>
+      <buildableDurationMillis>0</buildableDurationMillis>
+      <waitingDurationMillis>6</waitingDurationMillis>
+    </jenkins.metrics.impl.TimeInQueueAction>
+    <com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseMatrixBuildAction>
+      <runIds class="linked-list">
+        <string>Axel=Foley</string>
+        <string>Axel=Rose</string>
+      </runIds>
+      <build reference="../../.."/>
+    </com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseMatrixBuildAction>
+  </actions>
+  <queueId>1</queueId>
+  <timestamp>1798468577705</timestamp>
+  <startTime>1798468577711</startTime>
+  <result>FAILURE</result>
+  <duration>1048</duration>
+  <charset>UTF-8</charset>
+  <keepLog>false</keepLog>
+  <builtOn></builtOn>
+  <hudsonVersion>2.596</hudsonVersion>
+  <scm class="hudson.scm.NullChangeLogParser"/>
+  <culprits class="java.util.Collections$UnmodifiableSet">
+    <c class="sorted-set"/>
+  </culprits>
+  <axes>
+    <hudson.matrix.TextAxis>
+      <name>Axel</name>
+      <values>
+        <string>Foley</string>
+        <string>Rose</string>
+      </values>
+    </hudson.matrix.TextAxis>
+  </axes>
+</matrix-build>

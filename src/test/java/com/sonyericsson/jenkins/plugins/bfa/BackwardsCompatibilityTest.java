@@ -32,6 +32,10 @@ import com.sonyericsson.jenkins.plugins.bfa.model.indication.FoundIndication;
 import com.sonyericsson.jenkins.plugins.bfa.model.indication.Indication;
 import com.sonyericsson.jenkins.plugins.bfa.test.utils.Whitebox;
 import com.sonyericsson.jenkins.plugins.bfa.utils.OldDataConverter;
+import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseMatrixBuildAction;
+import hudson.matrix.MatrixBuild;
+import hudson.matrix.MatrixProject;
+import hudson.matrix.MatrixRun;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
 import jenkins.model.Jenkins;
@@ -135,5 +139,25 @@ class BackwardsCompatibilityTest {
         //since the old FoundIndication doesn't contain a matchingString from the start, we check it.
         AnnotationHelper annotationHelper = helperMap.get(indication.getMatchingString());
         assertNotNull(annotationHelper);
+    }
+
+    /**
+     * Tests that a matrix build stored by a version where matrix-project was a mandatory dependency can be loaded.
+     *
+     * @param jenkins
+     */
+    @LocalData
+    @Test
+    void testLoadMatrixBuild(JenkinsRule jenkins) {
+        MatrixProject job = (MatrixProject)Jenkins.get().getItem("matrix");
+        assertNotNull(job);
+        MatrixBuild build = job.getBuildByNumber(1);
+        FailureCauseMatrixBuildAction action = build.getAction(FailureCauseMatrixBuildAction.class);
+        assertNotNull(action);
+        List<MatrixRun> runs = action.getRunsWithAction();
+        assertEquals(2, runs.size());
+        for (MatrixRun run : runs) {
+            assertEquals("Simulated", action.getFoundFailureCauses(run).get(0).getName());
+        }
     }
 }

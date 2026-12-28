@@ -28,7 +28,7 @@ import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseDisplayData;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseMatrixBuildAction;
 import com.sonyericsson.jenkins.plugins.bfa.model.FoundFailureCause;
 import com.sonyericsson.jenkins.plugins.bfa.model.indication.FoundIndication;
-import hudson.matrix.MatrixRun;
+import hudson.model.Run;
 import jenkins.model.Jenkins;
 import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -355,11 +355,11 @@ public class Renderer {
                                                      final FailureCauseMatrixBuildAction matrixAction,
                                                      final int indentLevel) {
 
-        final List<MatrixRun> matrixRuns = matrixAction.getRunsWithAction();
+        final List<? extends Run<?, ?>> matrixRuns = matrixAction.getRunsWithAction();
         if (useHtmlFormat) {
             stringBuilder.append("<ul>");
         }
-        for (final MatrixRun matrixRun : matrixRuns) {
+        for (final Run<?, ?> matrixRun : matrixRuns) {
             addMatrixRunRepresentation(stringBuilder, matrixRun, indentLevel + ITEM_INCREMENT);
         }
         if (useHtmlFormat) {
@@ -372,10 +372,14 @@ public class Renderer {
      * @param matrixRun     the matrix run
      * @param indentLevel   the indent level
      */
-    private void addMatrixRunRepresentation(final StringBuilder stringBuilder, final MatrixRun matrixRun,
+    private void addMatrixRunRepresentation(final StringBuilder stringBuilder, final Run<?, ?> matrixRun,
                                             final int indentLevel) {
 
-        final FailureCauseDisplayData data = FailureCauseMatrixBuildAction.getFailureCauseDisplayData(matrixRun);
+        final FailureCauseBuildAction action = matrixRun.getAction(FailureCauseBuildAction.class);
+        if (action == null) {
+            return;
+        }
+        final FailureCauseDisplayData data = action.getFailureCauseDisplayData();
         if (data.getFoundFailureCauses().isEmpty() && data.getDownstreamFailureCauses().isEmpty()) {
             return;
         }

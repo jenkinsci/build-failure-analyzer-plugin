@@ -25,10 +25,19 @@ package com.sonyericsson.jenkins.plugins.bfa.sod;
 
 import org.htmlunit.html.HtmlPage;
 import com.sonyericsson.jenkins.plugins.bfa.PluginImpl;
+import com.sonyericsson.jenkins.plugins.bfa.model.FailureCause;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseBuildAction;
+import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseMatrixBuildAction;
+import com.sonyericsson.jenkins.plugins.bfa.model.indication.BuildLogIndication;
 import com.sonyericsson.jenkins.plugins.bfa.model.ScannerJobProperty;
 import com.sonyericsson.jenkins.plugins.bfa.Messages;
 import com.sonyericsson.jenkins.plugins.bfa.test.utils.PrintToLogBuilder;
+import com.sonyericsson.jenkins.plugins.bfa.test.utils.Whitebox;
+import hudson.matrix.Axis;
+import hudson.matrix.AxisList;
+import hudson.matrix.MatrixBuild;
+import hudson.matrix.MatrixProject;
+import hudson.matrix.MatrixRun;
 import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
 import hudson.model.Item;
@@ -36,6 +45,7 @@ import hudson.model.Result;
 import hudson.security.GlobalMatrixAuthorizationStrategy;
 import hudson.security.SecurityRealm;
 
+import java.util.List;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
@@ -46,12 +56,13 @@ import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.MockBuilder;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-//CS IGNORE MagicNumber FOR NEXT 100 LINES. REASON: TestData.
+//CS IGNORE MagicNumber FOR NEXT 200 LINES. REASON: TestData.
 
 /**
  * Tests for {@link ScanOnDemandBaseAction}.
@@ -173,4 +184,41 @@ class ScanOnDemandBaseActionTest {
         HtmlPage finalPage = client.getPage(project);
         assertFalse(Actions.hasAction(finalPage, Messages.FailureScan_DisplayName()), "We can see the link!");
     }
- }
+
+    /**
+     * Tests that rescanning a matrix build rescans its configurations and recreates the aggregated action.
+     *
+     * @param j
+     *
+     * @throws Exception if so.
+     */
+    @Test
+    void testRescanMatrixBuild(JenkinsRule j) throws Exception {
+        MatrixProject project = j.createProject(MatrixProject.class, "matrix");
+        project.setAxes(new AxisList(new Axis("Axel", "Foley", "Rose")));
+        project.getBuildersList().add(new MockBuilder(Result.FAILURE));
+        MatrixBuild build = j.buildAndAssertStatus(Result.FAILURE, project);
+        FailureCauseMatrixBuildAction original = build.getAction(FailureCauseMatrixBuildAction.class);
+        assertNotNull(original);
+
+        PluginImpl.getInstance().getKnowledgeBase().addCause(new FailureCause(null, "Simulated", "A failure", "",
+                null, "category", List.of(new BuildLogIndication(".*Simulating.*")), null));
+        // other tests in this JVM shut the queue down, so make sure a new one is created
+        Whitebox.setInternalState(ScanOnDemandQueue.class, "instance", (Object)null);
+        j.createWebClient().getPage(project, "scan-on-demand/all/performScan");
+
+        long deadline = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(1);
+        FailureCauseMatrixBuildAction action = build.getAction(FailureCauseMatrixBuildAction.class);
+        while (action == null || action == original) {
+            assertTrue(System.currentTimeMillis() < deadline, "The build was not rescanned");
+            Thread.sleep(100);
+            action = build.getAction(FailureCauseMatrixBuildAction.class);
+        }
+        List<MatrixRun> runs = action.getRunsWithAction();
+        assertEquals(2, runs.size());
+        for (MatrixRun run : runs) {
+            assertEquals("Simulated",
+                    run.getAction(FailureCauseBuildAction.class).getFoundFailureCauses().get(0).getName());
+        }
+    }
+}

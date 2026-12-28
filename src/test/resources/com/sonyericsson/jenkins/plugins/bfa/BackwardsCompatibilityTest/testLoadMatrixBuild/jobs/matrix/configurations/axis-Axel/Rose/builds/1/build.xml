@@ -1,0 +1,80 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<matrix-run plugin="matrix-project@954.v656d2cf610c4">
+  <actions>
+    <hudson.matrix.MatrixConfiguration_-ParentBuildAction>
+      <parentId>matrix#1</parentId>
+    </hudson.matrix.MatrixConfiguration_-ParentBuildAction>
+    <hudson.model.CauseAction>
+      <causeBag class="linked-hash-map">
+        <entry>
+          <hudson.model.Cause_-UpstreamCause>
+            <upstreamProject>matrix</upstreamProject>
+            <upstreamUrl>job/matrix/</upstreamUrl>
+            <upstreamBuild>1</upstreamBuild>
+            <upstreamCauses/>
+          </hudson.model.Cause_-UpstreamCause>
+          <int>1</int>
+        </entry>
+      </causeBag>
+    </hudson.model.CauseAction>
+    <jenkins.metrics.impl.TimeInQueueAction plugin="metrics@4.2.37-494.v06f9a_939d33a_">
+      <queuingDurationMillis>3</queuingDurationMillis>
+      <blockedDurationMillis>0</blockedDurationMillis>
+      <buildableDurationMillis>0</buildableDurationMillis>
+      <waitingDurationMillis>1</waitingDurationMillis>
+    </jenkins.metrics.impl.TimeInQueueAction>
+    <com.sonyericsson.jenkins.plugins.bfa.ScanLogAction>
+      <startTime>1798468577773</startTime>
+      <endTime>1798468577778</endTime>
+    </com.sonyericsson.jenkins.plugins.bfa.ScanLogAction>
+    <com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseBuildAction>
+      <foundFailureCauses class="java.util.Collections$SynchronizedRandomAccessList" resolves-to="java.util.Collections$SynchronizedList" serialization="custom">
+        <java.util.Collections_-SynchronizedCollection>
+          <default>
+            <c class="list">
+              <com.sonyericsson.jenkins.plugins.bfa.model.FoundFailureCause>
+                <id>5b77ec6f-63cf-4062-bb1e-29c9e07bdf06</id>
+                <name>Simulated</name>
+                <description>A simulated failure</description>
+                <categories class="java.util.Arrays$ArrayList">
+                  <a class="string-array">
+                    <string>category</string>
+                  </a>
+                </categories>
+                <indications class="linked-list">
+                  <com.sonyericsson.jenkins.plugins.bfa.model.indication.FoundIndication>
+                    <matchingFile>log</matchingFile>
+                    <pattern>.*Simulating.*</pattern>
+                    <build class="matrix-run" reference="../../../../../../../../../.."/>
+                    <matchingString>Simulating a specific result code FAILURE</matchingString>
+                    <matchingLine>4</matchingLine>
+                  </com.sonyericsson.jenkins.plugins.bfa.model.indication.FoundIndication>
+                </indications>
+              </com.sonyericsson.jenkins.plugins.bfa.model.FoundFailureCause>
+            </c>
+            <mutex class="java.util.Collections$SynchronizedList" reference="../../.."/>
+          </default>
+        </java.util.Collections_-SynchronizedCollection>
+        <java.util.Collections_-SynchronizedList>
+          <default>
+            <list reference="../../../java.util.Collections_-SynchronizedCollection/default/c"/>
+          </default>
+        </java.util.Collections_-SynchronizedList>
+      </foundFailureCauses>
+      <build class="matrix-run" reference="../../.."/>
+    </com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseBuildAction>
+  </actions>
+  <queueId>3</queueId>
+  <timestamp>1798468577705</timestamp>
+  <startTime>1798468577747</startTime>
+  <result>FAILURE</result>
+  <duration>26</duration>
+  <charset>UTF-8</charset>
+  <keepLog>false</keepLog>
+  <builtOn></builtOn>
+  <hudsonVersion>2.596</hudsonVersion>
+  <scm class="hudson.scm.NullChangeLogParser"/>
+  <culprits class="java.util.Collections$UnmodifiableSet">
+    <c class="sorted-set"/>
+  </culprits>
+</matrix-run>

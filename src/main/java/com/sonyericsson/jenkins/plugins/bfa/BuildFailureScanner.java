@@ -38,12 +38,12 @@ import com.sonyericsson.jenkins.plugins.bfa.model.indication.FoundIndication;
 import com.sonyericsson.jenkins.plugins.bfa.model.indication.Indication;
 import com.sonyericsson.jenkins.plugins.bfa.model.indication.MultilineBuildLogIndication;
 import com.sonyericsson.jenkins.plugins.bfa.statistics.StatisticsLogger;
+import com.sonyericsson.jenkins.plugins.bfa.utils.MatrixProjectHelper;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
 import hudson.Util;
 import hudson.init.InitMilestone;
 import hudson.init.Initializer;
-import hudson.matrix.MatrixProject;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.model.listeners.RunListener;
@@ -131,7 +131,7 @@ public class BuildFailureScanner extends RunListener<Run> {
      */
     public static void scanIfNotScanned(final Run build, final PrintStream scanLog) {
         if (PluginImpl.shouldScan(build)
-            && !(build.getParent() instanceof MatrixProject)) {
+            && !MatrixProjectHelper.isMatrixProject(build.getParent())) {
 
             if (build.getActions(FailureCauseBuildAction.class).isEmpty()
                 && build.getActions(FailureCauseMatrixBuildAction.class).isEmpty()) {

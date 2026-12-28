@@ -27,14 +27,13 @@ import com.sonyericsson.jenkins.plugins.bfa.Messages;
 import com.sonyericsson.jenkins.plugins.bfa.PluginImpl;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseBuildAction;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseMatrixBuildAction;
+import com.sonyericsson.jenkins.plugins.bfa.utils.MatrixProjectHelper;
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
 import hudson.ExtensionList;
 import hudson.ExtensionPoint;
 import hudson.Functions;
-import hudson.matrix.MatrixBuild;
-import hudson.matrix.MatrixRun;
 import hudson.model.Action;
 import hudson.model.Item;
 import hudson.model.Job;
@@ -156,20 +155,17 @@ public class ScanOnDemandBaseAction implements Action {
     /**
      * Method for remove matrix run actions.
      *
-     * @param build the MatrixBuild.
+     * @param build the matrix build.
      */
-    public void removeRunActions(MatrixBuild build) {
-        List<MatrixRun> runs = build.getRuns();
-        for (MatrixRun run : runs) {
-            if (run.getNumber() == build.getNumber()) {
-                FailureCauseBuildAction fcba = run.getAction(FailureCauseBuildAction.class);
-                if (fcba != null) {
-                    run.getActions().remove(fcba);
-                }
-                FailureCauseMatrixBuildAction fcmba = run.getAction(FailureCauseMatrixBuildAction.class);
-                if (fcmba != null) {
-                    run.getActions().remove(fcmba);
-                }
+    public void removeRunActions(Run<?, ?> build) {
+        for (Run<?, ?> run : MatrixProjectHelper.getRuns(build)) {
+            FailureCauseBuildAction fcba = run.getAction(FailureCauseBuildAction.class);
+            if (fcba != null) {
+                run.getActions().remove(fcba);
+            }
+            FailureCauseMatrixBuildAction fcmba = run.getAction(FailureCauseMatrixBuildAction.class);
+            if (fcmba != null) {
+                run.getActions().remove(fcmba);
             }
         }
     }
@@ -371,10 +367,9 @@ public class ScanOnDemandBaseAction implements Action {
                     run.getActions().remove(fcba); //TODO Replace instead
                 }
                 FailureCauseMatrixBuildAction fcmba = run.getAction(FailureCauseMatrixBuildAction.class);
-                if (run instanceof MatrixBuild
-                        && fcmba != null) {
+                if (fcmba != null) {
                     run.getActions().remove(fcmba); //TODO Replace instead
-                    action.removeRunActions((MatrixBuild)run);
+                    action.removeRunActions(run);
                 }
                 ScanOnDemandTask task = new ScanOnDemandTask(run);
                 ScanOnDemandQueue.queue(task);

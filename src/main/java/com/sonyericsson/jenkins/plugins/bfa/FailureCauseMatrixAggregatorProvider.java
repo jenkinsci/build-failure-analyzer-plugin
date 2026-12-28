@@ -11,7 +11,7 @@ import hudson.model.BuildListener;
  * Registers the {@link FailureCauseMatrixAggregator} to be used for matrix
  * builds where the plugin should scan.
  */
-@Extension
+@Extension(optional = true)
 public class FailureCauseMatrixAggregatorProvider implements MatrixAggregatable {
 
     @Override

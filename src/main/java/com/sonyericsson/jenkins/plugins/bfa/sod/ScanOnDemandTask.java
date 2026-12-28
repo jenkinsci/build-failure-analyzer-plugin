@@ -28,16 +28,13 @@ import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseBuildAction;
 import com.sonyericsson.jenkins.plugins.bfa.model.FailureCauseMatrixBuildAction;
 import com.sonyericsson.jenkins.plugins.bfa.BuildFailureScanner;
 import com.sonyericsson.jenkins.plugins.bfa.PluginImpl;
-import hudson.matrix.MatrixBuild;
-import hudson.matrix.MatrixRun;
+import com.sonyericsson.jenkins.plugins.bfa.utils.MatrixProjectHelper;
 import hudson.model.Run;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -63,13 +60,11 @@ public class ScanOnDemandTask implements Runnable {
     @Override
     public void run() {
         try {
-            if (build instanceof MatrixBuild) {
-                List<MatrixRun> runs = ((MatrixBuild)build).getRuns();
-                for (Run run : runs) {
+            if (MatrixProjectHelper.isMatrixBuild(build)) {
+                for (Run run : MatrixProjectHelper.getRuns(build)) {
                     if (run.getActions(FailureCauseBuildAction.class).isEmpty()
                             && run.getActions(FailureCauseMatrixBuildAction.class).isEmpty()
-                            && PluginImpl.needToAnalyze(run.getResult())
-                            && run.getNumber() == build.getNumber()) {
+                            && PluginImpl.needToAnalyze(run.getResult())) {
                         scanBuild(run);
                     }
                 }
@@ -89,15 +84,7 @@ public class ScanOnDemandTask implements Runnable {
      * @throws IOException IOException
      */
     public void endMatrixBuildScan() throws IOException {
-        List<MatrixRun> runs = ((MatrixBuild)build).getRuns();
-        List<MatrixRun> runsWithCorrectNumber = new LinkedList<MatrixRun>();
-
-        for (MatrixRun run : runs) {
-            if (run.getNumber() == build.getNumber()) {
-                runsWithCorrectNumber.add(run);
-            }
-        }
-        build.addAction(new FailureCauseMatrixBuildAction((MatrixBuild)build, runsWithCorrectNumber));
+        MatrixProjectHelper.addMatrixAction(build);
         build.save();
     }
 
