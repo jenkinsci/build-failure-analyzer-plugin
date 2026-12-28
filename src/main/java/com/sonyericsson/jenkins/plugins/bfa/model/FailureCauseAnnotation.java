@@ -30,7 +30,6 @@ import com.sonyericsson.jenkins.plugins.bfa.model.indication.FoundIndication;
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
-import hudson.matrix.MatrixRun;
 import hudson.model.Actionable;
 import hudson.model.Run;
 import java.io.IOException;
@@ -179,8 +178,12 @@ public class FailureCauseAnnotation extends Annotation {
         }
         FailureCauseMatrixBuildAction matrixAction = run.getAction(FailureCauseMatrixBuildAction.class);
         if (matrixAction != null) {
-            for (MatrixRun matrixRun : matrixAction.getRunsWithAction()) {
-                roots.add(FailureCauseMatrixBuildAction.getFailureCauseDisplayData(matrixRun));
+            List<? extends Run<?, ?>> matrixRuns = matrixAction.getRunsWithAction();
+            for (Run<?, ?> matrixRun : matrixRuns) {
+                FailureCauseBuildAction runAction = matrixRun.getAction(FailureCauseBuildAction.class);
+                if (runAction != null) {
+                    roots.add(runAction.getFailureCauseDisplayData());
+                }
             }
         }
         if (action == null && matrixAction == null) {

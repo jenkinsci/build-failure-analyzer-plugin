@@ -28,7 +28,6 @@ package com.sonyericsson.jenkins.plugins.bfa.model;
 import com.sonyericsson.jenkins.plugins.bfa.Messages;
 import com.sonyericsson.jenkins.plugins.bfa.PluginImpl;
 import com.sonyericsson.jenkins.plugins.bfa.model.dbf.DownstreamBuildFinder;
-import hudson.matrix.MatrixRun;
 import hudson.model.BuildBadgeAction;
 import hudson.model.Run;
 import jenkins.model.Jenkins;
@@ -293,8 +292,8 @@ public class FailureCauseBuildAction implements BuildBadgeAction {
                     run.getAction(
                             FailureCauseMatrixBuildAction.class);
             if (subMatrixAction != null) {
-                for (MatrixRun matrixRun
-                        : subMatrixAction.getRunsWithAction()) {
+                List<? extends Run<?, ?>> matrixRuns = subMatrixAction.getRunsWithAction();
+                for (Run<?, ?> matrixRun : matrixRuns) {
                     FailureCauseBuildAction action = matrixRun.getAction(
                             FailureCauseBuildAction.class);
                     if (action != null) {
